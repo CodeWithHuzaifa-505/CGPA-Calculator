@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniGPA – Free GPA &amp; CGPA Calculator (4.0 Scale)</title>
+    <meta name="description" content="Free GPA and CGPA calculator for university students. Add courses, grades and credit hours, use your own grading scale, and get results instantly.">
+    <meta name="theme-color" content="#4f46e5">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="UniGPA – Free GPA &amp; CGPA Calculator">
+    <meta property="og:description" content="Calculate your semester GPA and cumulative GPA in seconds.">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        try {
+            var t = localStorage.getItem('unigpa_theme');
+            if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-brand-500 selection:text-white">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-none text-slate-900 dark:text-white">UniGPA</h1>
+                    <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">4.0 Scale Calculator</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="open-legend-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Grading Scale</span>
+                    <span class="sm:hidden">Scale</span>
+                </button>
+                <button id="theme-toggle-btn" type="button" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">GPA &amp; CGPA Calculator</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Calculate your current semester GPA and updated cumulative GPA effortlessly.</p>
+            </div>
+            <button id="reset-all-btn" type="button" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:hover:border-rose-900 text-slate-600 dark:text-slate-300 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Reset All
+            </button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-500 flex items-center justify-center text-sm font-bold">1</span>
+                            <div>
+                                <h3 class="text-base font-semibold text-slate-900 dark:text-white">Previous Academic Record</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Optional — Include to calculate your updated CGPA</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-previous" aria-label="Include previous record" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-500/40 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-600"></div>
+                        </label>
+                    </div>
+
+                    <div id="previous-record-body" class="p-5 transition-all">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="prev-cgpa" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                                    Previous CGPA (0.00 - 4.00)
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="prev-cgpa" 
+                                    min="0" max="4" step="0.01" 
+                                    placeholder="e.g. 3.45"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
+                                >
+                                <p id="prev-cgpa-error" class="hidden mt-1 text-xs text-rose-500 font-medium">Enter a valid CGPA between 0.00 and 4.00</p>
+                            </div>
+                            <div>
+                                <label for="prev-credits" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                                    Total Previous Credit Hours
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="prev-credits" 
+                                    min="0" step="1" 
+                                    placeholder="e.g. 48"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
+                                >
+                            </div>
+                        </div>
+                        <p id="prev-hint" role="status" class="hidden mt-3 text-xs text-amber-600 dark:text-amber-400 font-medium"></p>
+                    </div>
+                </section>
+                <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-500 flex items-center justify-center text-sm font-bold">2</span>
+                            <div>
+                                <h3 class="text-base font-semibold text-slate-900 dark:text-white">Current Semester Courses</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Add your courses, credit hours, and expected/obtained grades</p>
+                            </div>
+                        </div>
+                        <span id="course-count-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            4 Courses
+                        </span>
+                    </div>
+
+                    <div class="p-4 sm:p-5">
+                        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            <div class="col-span-5">Course Name (Optional)</div>
+                            <div class="col-span-3">Credit Hours</div>
+                            <div class="col-span-3">Grade</div>
+                            <div class="col-span-1 text-center">Del</div>
+                        </div>
+                        <div id="courses-container" class="flex flex-col gap-3">
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                            <button id="add-course-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 active:scale-[0.99] transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                Add Course
+                            </button>
+                            <p class="text-xs text-slate-400 dark:text-slate-500 text-center sm:text-right">
+                                Results update automatically as you type.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="lg:col-span-4 lg:sticky lg:top-24">
+                <section class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-brand-950/60 dark:to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-700/50 dark:border-brand-500/20">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Live Summary</h3>
+                        <span id="status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Ready
+                        </span>
+                    </div>
+                    <div class="text-center py-4 px-3 rounded-2xl bg-white/5 border border-white/10 mb-5">
+                        <p class="text-xs font-medium text-slate-300 uppercase tracking-wider mb-1">Updated CGPA</p>
+                        <div class="flex items-baseline justify-center gap-1">
+                            <span id="result-cgpa" class="text-5xl font-extrabold tracking-tight text-white">0.00</span>
+                            <span class="text-base font-medium text-slate-400">/ 4.00</span>
+                        </div>
+                        <div class="mt-4 w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div id="cgpa-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Current SGPA</p>
+                            <p id="result-sgpa" class="text-2xl font-bold text-white mt-0.5">0.00</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Total Credits</p>
+                            <p id="result-total-credits" class="text-2xl font-bold text-white mt-0.5">0</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 text-sm border-t border-white/10 pt-4">
+                        <div class="flex justify-between items-center text-slate-300">
+                            <span>Semester Credit Hours</span>
+                            <span id="detail-current-credits" class="font-semibold text-white">0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-300">
+                            <span>Semester Quality Points</span>
+                            <span id="detail-current-points" class="font-semibold text-white">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-300">
+                            <span>Previous Credit Hours</span>
+                            <span id="detail-prev-credits" class="font-semibold text-white">0</span>
+                        </div>
+                    </div>
+                    <button id="copy-result-btn" type="button" class="mt-6 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium border border-white/10 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Copy Summary
+                    </button>
+                </section>
+            </div>
+        </div>
+    </main>
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-4">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Frequently asked questions</h2>
+        <div class="flex flex-col gap-2">
+            <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                <summary class="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-100">How is GPA calculated?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each course’s grade points are multiplied by its credit hours. The total is divided by the total credit hours of the semester.</p>
+            </details>
+            <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                <summary class="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-100">What is the difference between SGPA and CGPA?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">SGPA covers one semester. CGPA covers all your semesters together, weighted by credit hours.</p>
+            </details>
+            <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                <summary class="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-100">My university uses a different grading scale.</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Open “Grading Scale” at the top and change the points. Your scale is saved on this device. Check your university’s handbook for official values, including rules for repeated courses.</p>
+            </details>
+            <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                <summary class="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-100">Is my data private?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Yes. Your grades are calculated and saved only in your own browser. They are not sent anywhere.</p>
+            </details>
+        </div>
+    </section>
+
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-500">
+        <p>UniGPA • Free GPA &amp; CGPA calculator for students</p>
+        <p id="creator-line" class="hidden mt-1"></p>
+    </footer>
+
+    <div id="legend-modal" role="dialog" aria-modal="true" aria-label="Grading scale" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Standard 4.0 Grading Scale</h3>
+                <button id="close-legend-btn" type="button" aria-label="Close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5 max-h-[70vh] overflow-y-auto">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                    You can customize the grade points below if your university uses a slightly different scale.
+                </p>
+                <div class="grid grid-cols-2 gap-2 text-sm" id="legend-grid">
+                </div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                <button id="reset-scale-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+                    Reset Defaults
+                </button>
+                <button id="save-legend-btn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
